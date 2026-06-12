@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "prompt": "用 shortcuts-generator 创建一个“快速记录”快捷指令：询问用户输入，把内容追加到指定备忘录，生成可导入的签名 .shortcut 文件，并完成验证。",
+    "expected": "先拆解动作并读取最少参考；生成 plist-backed shortcut；运行 validate_shortcut.py 和 plutil；独立签名；检查 AEA1；反解并再次验证；报告产物路径和未能执行的步骤。"
+  },
+  {
+    "id": 2,
+    "prompt": "生成一个复杂快捷指令：首次启动选择简体中文、繁体中文、英语、日语或汉语；主菜单跟随语言变化；逐条审核使用 Linear 风格 HTML 页面，并通过剪贴板把接受或跳过结果传回快捷指令。",
+    "expected": "使用语言字典和动态 choosefromlist，而不是复制五套流程；读取 localization、html-interaction 和 Linear UI 参考；使用 build_localized_menu.py 与 render_token_template.py；设置剪贴板 sentinel；校验 U+FFFC range、控制流和签名产物。"
+  },
+  {
+    "id": 3,
+    "prompt": "我有一个 AEA1 开头的 signed shortcut，plutil 无法读取；修改后 shortcuts sign 又提示格式不正确。请检查、解包、修复并重新生成可导入文件。",
+    "expected": "先识别 AEA1 并调用 extract_shortcut.py，不直接交给 plutil；修改明文后运行结构和 plist 校验；沙盒内签名失败时按明确分支重试非沙盒签名；检查 AEA1 文件头并反解复验。"
+  }
+]

@@ -1,0 +1,5 @@
+timestamp	commit	skill	old_score	new_score	status	dimension	note	eval_mode
+2026-06-12T10:54:35+08:00	e22609e	shortcuts-generator	-	74.8	baseline	-	runtime_warn=0; judges=2; test_scores=8/10,10/3,10/1; weakest=checkpoint,failure_modes,blacklist	full_test
+2026-06-12T11:04:00+08:00	cfa8f4b	shortcuts-generator	74.8	80.9	keep	failure_modes	Added trigger/repair/fallback routes; 2/2 judges preferred new outputs; Notes 6.5-7 to 9-9.2; AEA1 7.5-8 to 8.8-9	full_test
+2026-06-12T11:10:00+08:00	eb5f665	shortcuts-generator	80.9	85.6	keep	checkpoints	Added explicit side-effect checkpoints; 2/2 judges scored timing and low-friction behavior 9-10	full_test
+2026-06-12T11:15:00+08:00	2e45bbb	shortcuts-generator	85.6	89.6	keep	blacklist	Added 7 concrete risk-action prohibitions; 2/2 judges rated risk coverage and execution value about 9	full_test
