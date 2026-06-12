@@ -97,6 +97,24 @@ For advanced parameters, put the exact plist-shaped dictionaries in `params`; th
 - For localized menus, keep stable language codes and internal route values. Build visible menu items from one current-language dictionary and route `choosefromlist` results against the same localized variables.
 - Save raw user input before AI or network work. Stop downstream writes after unrecoverable parsing errors.
 
+## Failure Routes
+
+Do not continue to signing or downstream writes while an earlier gate is
+failing.
+
+| Trigger | First repair | If it still fails |
+| --- | --- | --- |
+| Input starts with `AEA1` | Run `scripts/extract_shortcut.py`; never pass the signed container directly to `plutil` | Retry with `--keep-workdir`, inspect the failed certificate, AEA, or Apple Archive stage, and stop without editing the original |
+| Input is not `AEA1` and `plutil -lint` fails | Check whether it is HTML, ZIP, an iCloud placeholder, a truncated download, or an unknown container | Report the detected format and request a valid export; do not guess the workflow structure |
+| `validate_shortcut.py` reports an action, UUID, token range, or control-flow error | Repair the named action and rerun both validator and `plutil -lint` | Isolate a minimal failing action or compare its plist shape with a verified sample; do not sign an invalid workflow |
+| A Notes lookup returns zero items | Ask for the exact title/account/folder or use an import question bound to the target `WFNote` parameter | Stop before `appendnote`; preserve the captured text and report that no target was resolved |
+| A Notes lookup returns multiple items | Add account/folder constraints or let the user select the target note | Stop before writing; never choose the first ambiguous result silently |
+| Notes, Reminders, Calendar, Files, or clipboard access is denied | Preserve raw input, explain which permission is missing, and ask the user to grant access | Exit without marking the item processed; do not redirect the write to another app |
+| HTML review returns the sentinel, an unknown value, or stale clipboard data | Show a native accept/skip/cancel fallback and validate against the known protocol values | Treat the item as unresolved or skipped; never interpret an unknown value as acceptance |
+| `shortcuts sign` says the format is incorrect after both validators pass | Confirm the input is a raw XML/binary plist, convert it with `plutil -convert binary1`, then retry the identical command | If failure occurs only inside a sandbox, retry outside it; otherwise preserve the raw plist and report the CLI error |
+| Signing exits successfully but the output is not `AEA1` or cannot be extracted | Reject the signed artifact and keep the validated raw plist | Preserve diagnostics and do not report the file as importable |
+| AI JSON parsing and the single repair request both fail | Append the raw response and parser error to the saved source record | Stop all Notes/Reminders/Calendar writes and leave the source pending |
+
 ## Inspect or Extract Existing Shortcuts
 
 Modern signed shortcuts often begin with `AEA1`; `plutil` cannot read them directly. Extract plaintext XML with:
