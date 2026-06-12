@@ -135,6 +135,23 @@ generation and structural validation, report the unsigned/signed artifact
 paths as applicable, and mark runtime verification as not performed. Never
 claim behavioral verification from plist inspection alone.
 
+## Do Not Do This
+
+- Do not pass an `AEA1` file directly to `plutil` or assume `aea decrypt`
+  returns a plist; use `extract_shortcut.py`.
+- Do not sign while either validator fails, or deliver a signed file that
+  cannot pass extraction and round-trip validation.
+- Do not hand-edit U+FFFC offsets in long HTML or prompts; regenerate them with
+  `render_token_template.py`.
+- Do not localize a dynamic menu by cloning the workflow or by using static
+  `choosefrommenu` branch titles.
+- Do not silently choose the first ambiguous Notes, Reminders, Calendar, or
+  Files result.
+- Do not hardcode real API keys or device-specific entity identifiers in
+  examples, logs, or portable shortcuts.
+- Do not treat unknown clipboard values, cancelled review pages, or AI parser
+  failures as acceptance.
+
 ## Inspect or Extract Existing Shortcuts
 
 Modern signed shortcuts often begin with `AEA1`; `plutil` cannot read them directly. Extract plaintext XML with:
