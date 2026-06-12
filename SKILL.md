@@ -115,6 +115,26 @@ failing.
 | Signing exits successfully but the output is not `AEA1` or cannot be extracted | Reject the signed artifact and keep the validated raw plist | Preserve diagnostics and do not report the file as importable |
 | AI JSON parsing and the single repair request both fail | Append the raw response and parser error to the saved source record | Stop all Notes/Reminders/Calendar writes and leave the source pending |
 
+## 🔴 CHECKPOINTS
+
+Pause and obtain explicit user approval only at these boundaries:
+
+- **Before overwriting or deleting an existing user file** outside the task's
+  declared output path. Show the exact path and operation.
+- **Before a runtime test that writes real data** to Notes, Reminders,
+  Calendar, Files, or another external app. State the target entity and test
+  value. Structural generation, validation, signing, and extraction do not
+  require this checkpoint.
+- **Before embedding a secret or account-specific identifier** in a generated
+  shortcut. Prefer import questions or user-managed configuration instead.
+- **Before opening or running the final shortcut** when that action can trigger
+  network requests, messages, purchases, deletions, or downstream writes.
+
+**🛑 STOP:** If approval is declined or unavailable, complete all safe
+generation and structural validation, report the unsigned/signed artifact
+paths as applicable, and mark runtime verification as not performed. Never
+claim behavioral verification from plist inspection alone.
+
 ## Inspect or Extract Existing Shortcuts
 
 Modern signed shortcuts often begin with `AEA1`; `plutil` cannot read them directly. Extract plaintext XML with:
