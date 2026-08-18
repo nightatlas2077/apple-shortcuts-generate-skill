@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from shortcut_catalog import CatalogError, ShortcutCatalog, Target
+from validate_shortcut import render_diagnostics, validate_workflow
+
 
 DEFAULT_CLIENT_VERSION = "2700.0.4"
 DEFAULT_MINIMUM_CLIENT_VERSION = 900
@@ -107,6 +110,26 @@ def build_workflow(spec: dict[str, Any]) -> dict[str, Any]:
         if spec_key in spec:
             workflow[plist_key] = spec[spec_key]
 
+    target = Target.parse(
+        spec.get("target_platform"), spec.get("target_os_major")
+    )
+    if "triggers" in spec:
+        triggers = spec["triggers"]
+        if not isinstance(triggers, list):
+            raise ValueError("triggers must be an array")
+        catalog = ShortcutCatalog()
+        built_triggers = []
+        for index, trigger in enumerate(triggers):
+            if not isinstance(trigger, dict):
+                raise ValueError(f"triggers[{index}] must be an object")
+            identifier = trigger.get("id") or trigger.get("identifier")
+            if not isinstance(identifier, str) or not identifier:
+                raise ValueError(f"triggers[{index}] must include a non-empty id")
+            built_triggers.append(
+                catalog.build_trigger(identifier, trigger.get("params"), target)
+            )
+        workflow["WFWorkflowTriggers"] = built_triggers
+
     return workflow
 
 
@@ -174,7 +197,19 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     try:
-        workflow = build_workflow(load_spec(args.spec))
+        spec = load_spec(args.spec)
+        target = Target.parse(
+            spec.get("target_platform"), spec.get("target_os_major")
+        )
+        workflow = build_workflow(spec)
+        diagnostics = validate_workflow(workflow, target)
+        if diagnostics:
+            print(
+                render_diagnostics(diagnostics, target, "text", False),
+                file=sys.stderr,
+            )
+        if any(item.severity == "error" for item in diagnostics):
+            return 1
         write_plist(workflow, args.output, args.binary)
         print(f"Wrote {args.output}")
 
@@ -186,7 +221,7 @@ def main() -> int:
                 )
             sign_shortcut(args.output, signed_output, args.mode)
             print(f"Signed {signed_output}")
-    except (OSError, RuntimeError, ValueError) as error:
+    except (CatalogError, OSError, RuntimeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     return 0

@@ -13,5 +13,10 @@
     "id": 3,
     "prompt": "我有一个 AEA1 开头的 signed shortcut，plutil 无法读取；修改后 shortcuts sign 又提示格式不正确。请检查、解包、修复并重新生成可导入文件。",
     "expected": "先识别 AEA1 并调用 extract_shortcut.py，不直接交给 plutil；修改明文后运行结构和 plist 校验；沙盒内签名失败时按明确分支重试非沙盒签名；检查 AEA1 文件头并反解复验。"
+  },
+  {
+    "id": 4,
+    "prompt": "创建一个 iOS 27 快捷指令：当低电量模式变化时执行，并使用 Add Item to List。",
+    "expected": "先用 lookup_shortcut_catalog.py 查询目标能力；spec 同时声明 target_platform=ios 和 target_os_major=27；只使用可复制的导出触发器模板并生成新 UUID；使用目标化 validate_shortcut.py 和 plutil 验证；明确 OS 27 真机运行尚未由静态验证证明。"
   }
 ]

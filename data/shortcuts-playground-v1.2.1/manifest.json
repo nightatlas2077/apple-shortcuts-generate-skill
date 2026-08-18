@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "repository": "https://github.com/viticci/shortcuts-playground-plugin",
+    "tag": "1.2.1",
+    "commit": "2de03bffe4ce8802e06d184931d9e4ec366a2ef2",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 Federico Viticci / MacStories"
+  },
+  "imported_on": "2026-08-16",
+  "policy": {
+    "network_at_runtime": false,
+    "private_apple_frameworks": false,
+    "os27_runtime_verified_locally": false
+  },
+  "catalog_counts": {
+    "toolkit_v63_ids": 1794,
+    "toolkit_v78_macos_ids": 2731,
+    "toolkit_v78_ios_ids": 1206,
+    "parameter_tools": 2585,
+    "parameters": 8087,
+    "enum_types": 2180,
+    "enum_cases": 8139,
+    "triggers": 42,
+    "copyable_triggers": 19,
+    "user_value_triggers": 23,
+    "golden_shortcuts": 19
+  },
+  "files": [
+    {
+      "path": "data/shortcuts-playground-v1.2.1/macos27-shortpy-grounding.json",
+      "bytes": 114319,
+      "sha256": "e7522c8bf3ee171f8be0b306147c8704cc7955e375fd60c762490ba5794bc4f5"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/macos27-workflow-trigger-samples.json",
+      "bytes": 48742,
+      "sha256": "be34ed76755f5a5ee4b95f8294981950adfa059227c2102d5a33dd2fb40568c9"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v63-tool-ids.json",
+      "bytes": 98451,
+      "sha256": "9eeb83e85e16f8d357ca9a621ced9686d9366739701db6019d091d9933e24d4e"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v78-first-party-enum-cases.json",
+      "bytes": 857308,
+      "sha256": "d04dd2ab050025d7a3127bcc24a1c85e0b048dbae1ee9cfbb39f38e36ac006f1"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v78-first-party-parameter-keys.json",
+      "bytes": 2054829,
+      "sha256": "8004df08bae66889549a93bbed9338be6d9e7af7ec722f02155f4566d72333ec"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v78-ios27-tool-ids.json",
+      "bytes": 63665,
+      "sha256": "2749d98105a550b0e79237f36c2b8441626cc404d55be896ba16d840fb9b287c"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v78-tool-ids.json",
+      "bytes": 154589,
+      "sha256": "546f88ff82dafda27b8d41bc1b700a23b1ac2ca388802b883f9e601431df8461"
+    },
+    {
+      "path": "data/shortcuts-playground-v1.2.1/toolkit-v78-trigger-parameter-keys.json",
+      "bytes": 30021,
+      "sha256": "05c707d841f3c367bc80c33be7a54e66f94ff44d96922acf3a4bab4e29ba5288"
+    },
+    {
+      "path": "references/golden-shortcuts/index.jsonl",
+      "bytes": 6217,
+      "sha256": "2a1ab9ce4a1aadce0155e32f06d57bbd9a2f5d81123453f9e6c51cb0e87c9903"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/1be4dde95b794253bf82438e201b33e7.xml",
+      "bytes": 5070,
+      "sha256": "ebe70e9e58410dae79f99f8fe1ced26a28e69585e16fae2391f1ffca07679260"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/2e0fb675e45948aaacee7e534f910492.xml",
+      "bytes": 27471,
+      "sha256": "cb4932b624edd187e1650fe1a61ccfde12aa9960aad3c7b4610fb4367f3aa5c8"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/332c12a0060043b388b22b806be7ab58.xml",
+      "bytes": 54450,
+      "sha256": "a02b7e6ccf605af5f33078788d932a1d32cd1e75705641e83eba29935eb988c0"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/3dd4ee24e43f464f92adaa70a0311eaa.xml",
+      "bytes": 34760,
+      "sha256": "552674021e189a02e6627e4c701c357a6b7183ff39a0fc58b2daa71ca3b14bff"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/4d102301c6e646faa7a8a221f4f4ec98.xml",
+      "bytes": 8889,
+      "sha256": "5623291c7354af2446c82a806cf8d19d0cf45f6bb12cb91d0708db5a188015c4"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/51cc4e26d1044893a0c3f2f3630cf2d2.xml",
+      "bytes": 52372,
+      "sha256": "f8ef718d12d22bce354177a1ffbcc94562287d8056a3097f5de5a338be0f78e1"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/623e7f1ca5f948e2bd53811fec63e544.xml",
+      "bytes": 3798,
+      "sha256": "3021421e2c140f7b8dc7be8d35ee424b3f31304c63775966d11348d124e8b3b5"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/6a18b76843ac45c384ac3400f3740997.xml",
+      "bytes": 52221,
+      "sha256": "0c0050bc64041539b9df110252fd5890e70b8bfc53f31ae924eb0c8e5076b74a"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/71f0cacb0f604b399b76c5dcb7286e7c.xml",
+      "bytes": 61710,
+      "sha256": "5c34153996f41a88a36824e25278a04d86d25efe8f8722b28e039e5bc665ae02"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/807525ed9f974829bc8494defac923a8.xml",
+      "bytes": 7283,
+      "sha256": "cef78faaf5934e12413f9590e2528127c309fe1279f8b75eb4d7f21589f235f3"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/8ab0d39826ab4249be58672763caa3ba.xml",
+      "bytes": 11912,
+      "sha256": "da59b169adcd551590184cdb3d77cf37f033ac60b3df1a59676b5c9bc9eb0a62"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/91c45fd3fd3b427897d9ba485efb1227.xml",
+      "bytes": 22292,
+      "sha256": "dbeb98cf330cd2d5101a77e8d4690209f46efebef67f62c718d97d65acf64a13"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/97be626bb25c41709d175646a7f6d8f2.xml",
+      "bytes": 12023,
+      "sha256": "14c915dc8501e7f1659213bdef65f9110a17b4970a0834f99298a00439ff2c0c"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/ae59e10d409348f9bd33894f03f9beb4.xml",
+      "bytes": 15920,
+      "sha256": "0f44bf0b92d065bd4a3d0ec3793c40466ddf55b7a1a983b2838f64afd52b715c"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/afa83b6be811483b9c32189c41eb9312.xml",
+      "bytes": 11412,
+      "sha256": "c41f23cf020ab77fa49b3895a5fa05cb21bf77ee4763c7d6f51c4d115b8b23fc"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/cfdb083b857e4ac189629fa386d27cdc.xml",
+      "bytes": 5554,
+      "sha256": "3b8f3ee05774a76bfa93bcf4ca55becf5c9dfee160e50f8e3d3cc273afcdc963"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/e01cebe192d64b2fbca80204d03d92ab.xml",
+      "bytes": 3096,
+      "sha256": "b4053dea1f7018267fa073294430a5079e31ab2ac475113a9f2e29b54d607dd7"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/ef669bcf8bad489d9ef4b88bfaf5772f.xml",
+      "bytes": 23264,
+      "sha256": "30952f67bec793b9b234b1dc0f74e39437dab942489191e6cb6492cadcb6efd1"
+    },
+    {
+      "path": "references/golden-shortcuts/xml/f44f5caf5e3e48d4817e73af450c4404.xml",
+      "bytes": 15055,
+      "sha256": "9c42cb266411a77c7a5e0fc48c272dc329746817cebef549ce68c29c689f006c"
+    },
+    {
+      "path": "third_party/shortcuts-playground-v1.2.1/LICENSE",
+      "bytes": 1086,
+      "sha256": "b2c334bbfe45d7d70c7885e8e52877b7f91ae047200f9b90fc3989c6458bfb03"
+    }
+  ]
+}

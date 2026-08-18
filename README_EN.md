@@ -5,6 +5,11 @@
 
 **A code-driven toolkit to create, validate, sign, inspect, and unpack macOS/iOS Apple Shortcuts.**
 
+The toolkit now supports explicit iOS/macOS 26 or 27 targets with layered
+diagnostics and a pinned, offline Shortcuts Playground v1.2.1 ToolKit snapshot.
+OS 27 support means static authoring and validation; it does not claim local OS
+27 import or runtime acceptance.
+
 Stop dragging blocks around. Describe your automation as JSON, generate a `.shortcut` file, sign it with the macOS `shortcuts` CLI, and import it directly to your device.
 
 ---
@@ -32,6 +37,16 @@ Stop dragging blocks around. Describe your automation as JSON, generate a `.shor
 | Team collaboration | Can't diff | `.shortcut` is diffable |
 | Validation | Must run to find out | Static validation catches issues early |
 | AI generation | ❌ Can't generate directly | JSON spec → signed file in one step |
+
+### OS 27 evidence boundary
+
+- Action availability, parameters, and enum values come from pinned v63/v78 catalogs.
+- All 42 automation trigger variants can be recognized and validated. Nineteen
+  generic templates can be generated; 23 require complete user-local picker values.
+- Diagnostics distinguish `catalog-only`, `export-sample`, `runtime-verified`,
+  and `unverified` evidence.
+- Runtime code performs no network fetch, live Shortcuts database read, or
+  private Apple framework call.
 
 ---
 
@@ -149,6 +164,8 @@ Signed .shortcut → extract_shortcut.py → Plaintext XML plist → Edit → Re
 | `scripts/extract_shortcut.py` | Unpack signed `.shortcut` | Handles AEA1 format, extracts plaintext XML |
 | `scripts/render_token_template.py` | Render text token templates | Auto-calculates U+FFFC placeholder offsets |
 | `scripts/build_localized_menu.py` | Generate multi-language menu specs | Locale key parity validation, stable UUIDs |
+| `scripts/lookup_shortcut_catalog.py` | Query actions and triggers | Target-aware parameters, enum cases, and evidence |
+| `scripts/verify_vendor_data.py` | Verify pinned data | Checks upstream tag, license, size, and SHA-256 |
 | `scripts/link_skill.sh` | Shell helper | Quick-link tool |
 
 ### build_shortcut.py
@@ -181,7 +198,18 @@ Checks for common structural errors including:
 
 ```bash
 python3 scripts/validate_shortcut.py MyShortcut.shortcut
+
+# Validate an explicit iOS 27 target and emit structured JSON
+python3 scripts/validate_shortcut.py MyShortcut.shortcut \
+  --target-platform ios --target-os-major 27 --format json
+
+# Make warnings fail in CI
+python3 scripts/validate_shortcut.py MyShortcut.shortcut --strict
 ```
+
+Errors block signing. Unknown third-party actions and insufficient evidence are
+warnings by default. Every diagnostic includes `severity`, `code`,
+`path`/`action_index`, `message`, and `evidence`.
 
 ### extract_shortcut.py
 
@@ -228,6 +256,7 @@ The `references/` directory contains detailed reverse-engineered documentation o
 | `plist-format.md` | Root workflow keys, icon/input/output metadata |
 | `examples.md` | Complete working patterns |
 | `extraction.md` | Manual extraction and troubleshooting |
+| `os27-compatibility.md` | OS 27 targets, catalog lookup, triggers, and evidence |
 | `design/linear-review-ui.md` | Linear-style HTML review UI design |
 | `patterns/` | Advanced architecture patterns (see below) |
 
@@ -287,6 +316,37 @@ Each pattern doc includes complete JSON spec structure and design rationale.
   "has_shortcut_input_variables": false,
   "no_input_behavior": false
 }
+```
+
+### Target platform and OS 27 automation triggers
+
+Legacy specs without a target remain compatible and emit
+`TARGET_UNSPECIFIED`. OS 27-only actions, parameters, and triggers require both
+fields. They guide generation and validation and are not emitted into the plist:
+
+```json
+{
+  "name": "Low Power Mode Changes",
+  "target_platform": "ios",
+  "target_os_major": 27,
+  "triggers": [
+    {
+      "id": "com.apple.shortcuts.WFLowPowerModeTrigger.changes",
+      "params": {"WFLowPowerModeType": "both"}
+    }
+  ],
+  "actions": [
+    {"id": "is.workflow.actions.nothing", "params": {}}
+  ]
+}
+```
+
+See `examples/os27/low-power-trigger.spec.json`. Query an unfamiliar action:
+
+```bash
+python3 scripts/lookup_shortcut_catalog.py \
+  --identifier is.workflow.actions.additemtolist \
+  --target-platform ios --target-os-major 27 --json
 ```
 
 ### Core Rules
@@ -384,16 +444,25 @@ Use `extract_shortcut.py` to unpack the signed file to plaintext XML. Edit with 
 │   ├── build_localized_menu.py # Multi-language menu generator
 │   ├── render_token_template.py# Token template renderer
 │   ├── validate_shortcut.py    # Structure validator
+│   ├── shortcut_catalog.py     # Pinned catalog and target/evidence layer
+│   ├── lookup_shortcut_catalog.py # Read-only lookup
+│   ├── verify_vendor_data.py   # Vendored-data integrity check
 │   ├── extract_shortcut.py     # Signed file extractor
 │   └── link_skill.sh           # Shell helper
 ├── references/
 │   ├── actions.md, appintents.md, parameter-types.md ...
+│   ├── os27-compatibility.md   # OS 27 compatibility and evidence
+│   ├── golden-shortcuts/       # Pinned upstream authoring references
 │   ├── patterns/               # Advanced architecture patterns
 │   └── design/                 # UI design docs
 ├── assets/templates/           # HTML / UI templates
 ├── examples/advanced/          # Buildable complete examples
 │   ├── config-and-runtime/
 │   └── localized-review/
+├── examples/os27/              # Explicit target and automation-trigger example
+├── data/shortcuts-playground-v1.2.1/ # Offline catalogs and SHA-256 manifest
+├── tests/                      # Standard-library unittest regressions
+├── third_party/               # Upstream MIT license and notice
 └── agents/
     └── openai.yaml             # AI Agent configuration
 ```
@@ -403,3 +472,7 @@ Use `extract_shortcut.py` to unpack the signed file to plaintext XML. Edit with 
 ## License
 
 MIT
+
+Pinned Shortcuts Playground v1.2.1 material remains under its MIT License. See
+`third_party/SHORTCUTS_PLAYGROUND_NOTICE.md` for copyright, provenance, and the
+preserved license location.

@@ -1,0 +1,19 @@
+{
+  "name": "Low Power Mode Changes",
+  "target_platform": "ios",
+  "target_os_major": 27,
+  "triggers": [
+    {
+      "id": "com.apple.shortcuts.WFLowPowerModeTrigger.changes",
+      "params": {
+        "WFLowPowerModeType": "both"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "is.workflow.actions.nothing",
+      "params": {}
+    }
+  ]
+}

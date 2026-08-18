@@ -26,6 +26,8 @@ Create importable Apple Shortcuts by generating plist-backed `.shortcut` files, 
    - `references/control-flow.md` for repeat, if/otherwise, and menu grouping.
    - `references/filters.md` for `WFContentItemFilter` payloads.
    - `references/plist-format.md` for root workflow keys and icon/input/output metadata.
+   - `references/os27-compatibility.md` for target-gated OS 27 actions,
+     parameters, automation triggers, and evidence levels.
    - `references/examples.md` for complete working patterns.
    - `references/patterns/README.md` for complex shortcut architecture patterns learned from production shortcuts.
    - `references/patterns/localization.md` for dictionary-driven UI strings and dynamic localized menus.
@@ -38,11 +40,27 @@ Create importable Apple Shortcuts by generating plist-backed `.shortcut` files, 
 python3 scripts/build_shortcut.py spec.json --output MyShortcut.shortcut
 ```
 
+For OS 27-only capabilities, declare `target_platform` and
+`target_os_major` in the spec. Look up unfamiliar actions before authoring:
+
+```bash
+python3 scripts/lookup_shortcut_catalog.py \
+  --identifier is.workflow.actions.additemtolist \
+  --target-platform ios --target-os-major 27 --json
+```
+
 4. Validate the generated plist:
 
 ```bash
 python3 scripts/validate_shortcut.py MyShortcut.shortcut
 plutil -lint MyShortcut.shortcut
+```
+
+Pass the same explicit target when the spec declares one:
+
+```bash
+python3 scripts/validate_shortcut.py MyShortcut.shortcut \
+  --target-platform ios --target-os-major 27
 ```
 
 5. Sign the shortcut when it needs to be imported:
@@ -81,6 +99,10 @@ Supported optional root fields:
 - `input_content_item_classes`, `output_content_item_classes`, `types`
 - `import_questions`, `has_output_fallback`
 - `quick_action_surfaces`, `has_shortcut_input_variables`, `no_input_behavior`
+- `target_platform` (`ios` or `macos`) together with `target_os_major`
+  (`26` or `27`); these guide validation and are not emitted into the plist
+- `triggers`: OS 27 compact automation trigger specs with `id` and optional
+  `params`
 
 For advanced parameters, put the exact plist-shaped dictionaries in `params`; the builder preserves nested dictionaries, arrays, booleans, numbers, and U+FFFC token strings.
 
@@ -96,6 +118,15 @@ For advanced parameters, put the exact plist-shaped dictionaries in `params`; th
 - `is.workflow.actions.deletephotos` uses the `photos` parameter, not `WFInput`.
 - For localized menus, keep stable language codes and internal route values. Build visible menu items from one current-language dictionary and route `choosefromlist` results against the same localized variables.
 - Save raw user input before AI or network work. Stop downstream writes after unrecoverable parsing errors.
+- Treat `catalog-only`, `export-sample`, and `runtime-verified` as distinct
+  evidence levels. An allowlisted identifier does not prove its complete plist
+  serialization or runtime behavior.
+- OS 27-only actions, parameters, and triggers require an explicit target.
+  Existing specs without a target remain compatible but produce
+  `TARGET_UNSPECIFIED`.
+- Generate only trigger variants marked `copyable-with-fresh-uuid`. For
+  triggers requiring user-local picker values, validate a complete user export
+  or stop before signing; never ship catalog placeholders.
 
 ## Failure Routes
 
@@ -107,6 +138,8 @@ failing.
 | Input starts with `AEA1` | Run `scripts/extract_shortcut.py`; never pass the signed container directly to `plutil` | Retry with `--keep-workdir`, inspect the failed certificate, AEA, or Apple Archive stage, and stop without editing the original |
 | Input is not `AEA1` and `plutil -lint` fails | Check whether it is HTML, ZIP, an iCloud placeholder, a truncated download, or an unknown container | Report the detected format and request a valid export; do not guess the workflow structure |
 | `validate_shortcut.py` reports an action, UUID, token range, or control-flow error | Repair the named action and rerun both validator and `plutil -lint` | Isolate a minimal failing action or compare its plist shape with a verified sample; do not sign an invalid workflow |
+| An OS 27 identifier, parameter, or trigger reports `TARGET_REQUIRED` | Add both target fields and pass the same target to the validator | If unavailable on that target, use a supported fallback or request an exported sample; do not relabel the target |
+| A trigger reports `TRIGGER_USER_VALUES_REQUIRED` | Obtain a complete user-exported trigger payload or configure the picker manually in Shortcuts | Stop before signing; redacted placeholders and lossy file/folder/drive carriers are not import-ready |
 | A Notes lookup returns zero items | Ask for the exact title/account/folder or use an import question bound to the target `WFNote` parameter | Stop before `appendnote`; preserve the captured text and report that no target was resolved |
 | A Notes lookup returns multiple items | Add account/folder constraints or let the user select the target note | Stop before writing; never choose the first ambiguous result silently |
 | Notes, Reminders, Calendar, Files, or clipboard access is denied | Preserve raw input, explain which permission is missing, and ask the user to grant access | Exit without marking the item processed; do not redirect the write to another app |
@@ -151,6 +184,10 @@ claim behavioral verification from plist inspection alone.
   examples, logs, or portable shortcuts.
 - Do not treat unknown clipboard values, cancelled review pages, or AI parser
   failures as acceptance.
+- Do not treat pinned ToolKit metadata or upstream tests as local OS 27 runtime
+  acceptance.
+- Do not fetch compatibility catalogs at runtime, read the live Shortcuts
+  database, or call private Apple frameworks for ordinary authoring discovery.
 
 ## Inspect or Extract Existing Shortcuts
 
@@ -175,6 +212,10 @@ shortcuts sign --mode anyone --input edited.shortcut --output edited_signed.shor
 - `scripts/render_token_template.py`: Replace named template placeholders with U+FFFC and calculate `attachmentsByRange`.
 - `scripts/validate_shortcut.py`: Check root structure, action dictionaries, uppercase UUID fields, token ranges, dynamic menu inputs, control-flow closure, integer modes, and common parameter mistakes.
 - `scripts/extract_shortcut.py`: Extract signed AEA1 `.shortcut` files to readable XML plist using macOS archive/signing tools.
+- `scripts/lookup_shortcut_catalog.py`: Read-only action, parameter, enum, and
+  OS 27 automation-trigger lookup by target.
+- `scripts/verify_vendor_data.py`: Verify pinned v1.2.1 catalogs, golden XML,
+  and the MIT license against the checked-in SHA-256 manifest.
 
 ## Complex Shortcut Patterns
 
@@ -205,3 +246,7 @@ xxd -l 4 MyShortcut_signed.shortcut
 python3 scripts/extract_shortcut.py MyShortcut_signed.shortcut --output MyShortcut_signed_plaintext.plist
 python3 scripts/validate_shortcut.py MyShortcut_signed_plaintext.plist
 ```
+
+Use `--format json` for structured diagnostics and `--strict` when CI should
+fail on warnings. OS 27 validation in this Skill is static until an OS 27
+device or Simulator completes import/runtime acceptance.

@@ -5,6 +5,10 @@
 
 **以代码驱动的方式创建、验证、签名、解包和审查 macOS/iOS Apple Shortcuts。**
 
+现已支持显式面向 iOS/macOS 26 或 27 的分层验证，并内置固定、离线的
+Shortcuts Playground v1.2.1 ToolKit 目录。OS 27 支持是静态生成与验证能力，
+不代表已在本机 OS 27 环境完成导入和运行验收。
+
 告别手动拖拽 —— 用 JSON 描述你的自动化流程，一键生成 `.shortcut` 文件，并利用 macOS `shortcuts` CLI 签名后直接导入设备。
 
 ---
@@ -32,6 +36,15 @@
 | 团队协作 | 无法 diff | `.shortcut` 可 diff |
 | 验证 | 运行才能知道对不对 | 静态验证，提前发现错误 |
 | 使用 AI 生成 | ❌ 无法直接生成 | JSON spec → 签名文件一步到位 |
+
+### OS 27 的证据边界
+
+- 动作存在性、参数和枚举来自固定的 v63/v78 静态目录。
+- 42 类自动化触发器均可识别和校验；其中 19 类通用模板可直接生成，
+  23 类依赖本机 picker 值，只接受完整用户导出或手工配置。
+- 验证结果区分 `catalog-only`、`export-sample`、`runtime-verified` 和
+  `unverified`，不会把目录命中误报为真机运行成功。
+- 运行时不联网、不读取用户实时 Shortcuts 数据库，也不调用 Apple 私有框架。
 
 ---
 
@@ -149,6 +162,8 @@ shortcuts sign --mode anyone --input Hello.shortcut --output Hello_signed.shortc
 | `scripts/extract_shortcut.py` | 解包已签名的 `.shortcut` | 处理 AEA1 格式，提取明文 XML |
 | `scripts/render_token_template.py` | 渲染文本 token 模板 | 自动计算 U+FFFC 占位符偏移量 |
 | `scripts/build_localized_menu.py` | 生成多语言菜单 spec | 支持 locale 键值验证，生成一致性 UUID |
+| `scripts/lookup_shortcut_catalog.py` | 查询动作与触发器 | 按 iOS/macOS 和 26/27 返回参数、枚举与证据等级 |
+| `scripts/verify_vendor_data.py` | 校验固定资料 | 复验上游 tag、许可证、大小和 SHA-256 |
 | `scripts/link_skill.sh` | Shell 辅助脚本 | 快捷链接工具 |
 
 ### build_shortcut.py
@@ -181,7 +196,17 @@ python3 scripts/build_shortcut.py spec.json --output MyShortcut.shortcut \
 
 ```bash
 python3 scripts/validate_shortcut.py MyShortcut.shortcut
+
+# 显式验证 iOS 27，并输出适合 CI/工具消费的 JSON
+python3 scripts/validate_shortcut.py MyShortcut.shortcut \
+  --target-platform ios --target-os-major 27 --format json
+
+# CI 中将 warning 也视为失败
+python3 scripts/validate_shortcut.py MyShortcut.shortcut --strict
 ```
+
+错误会阻止签名；未知第三方动作和证据不足等情况默认是 warning。每条诊断都包含
+`severity`、`code`、`path`/`action_index`、`message` 和 `evidence`。
 
 ### extract_shortcut.py
 
@@ -228,6 +253,7 @@ python3 scripts/build_localized_menu.py spec.json --locales zh,en,ja --output me
 | `plist-format.md` | 根 Workflow 键、图标/输入/输出元数据 |
 | `examples.md` | 完整的可用模式 |
 | `extraction.md` | 手动解包方案与故障排查 |
+| `os27-compatibility.md` | OS 27 目标声明、目录查询、触发器和证据边界 |
 | `design/linear-review-ui.md` | 类 Linear 审查界面的 HTML 设计 |
 | `patterns/` | 进阶架构模式（见下方） |
 
@@ -287,6 +313,37 @@ python3 scripts/build_localized_menu.py spec.json --locales zh,en,ja --output me
   "has_shortcut_input_variables": false,
   "no_input_behavior": false
 }
+```
+
+### 目标平台与 OS 27 自动化触发器
+
+旧 spec 不声明目标时保持兼容，但会输出 `TARGET_UNSPECIFIED`。使用 OS 27
+专属动作、参数或触发器时必须同时声明平台和版本；这两个字段只参与构建与验证，
+不会写入 Shortcut plist：
+
+```json
+{
+  "name": "低电量模式变化",
+  "target_platform": "ios",
+  "target_os_major": 27,
+  "triggers": [
+    {
+      "id": "com.apple.shortcuts.WFLowPowerModeTrigger.changes",
+      "params": {"WFLowPowerModeType": "both"}
+    }
+  ],
+  "actions": [
+    {"id": "is.workflow.actions.nothing", "params": {}}
+  ]
+}
+```
+
+完整示例见 `examples/os27/low-power-trigger.spec.json`。查询陌生动作：
+
+```bash
+python3 scripts/lookup_shortcut_catalog.py \
+  --identifier is.workflow.actions.additemtolist \
+  --target-platform ios --target-os-major 27 --json
 ```
 
 ### 核心规则
@@ -384,16 +441,25 @@ shortcuts sign --mode anyone --input MyShortcut.shortcut --output MyShortcut_sig
 │   ├── build_localized_menu.py # 多语言菜单生成器
 │   ├── render_token_template.py# Token 模板渲染器
 │   ├── validate_shortcut.py    # 结构验证器
+│   ├── shortcut_catalog.py     # 固定目录与目标/证据访问层
+│   ├── lookup_shortcut_catalog.py # 只读查询工具
+│   ├── verify_vendor_data.py   # 上游资料完整性校验
 │   ├── extract_shortcut.py     # 签名文件解包器
 │   └── link_skill.sh           # Shell 辅助
 ├── references/
 │   ├── actions.md, appintents.md, parameter-types.md ...
+│   ├── os27-compatibility.md   # OS 27 兼容与证据边界
+│   ├── golden-shortcuts/       # 固定上游写法参考库
 │   ├── patterns/               # 进阶架构模式
 │   └── design/                 # 界面设计文档
 ├── assets/templates/           # HTML / UI 模板
 ├── examples/advanced/          # 可构建的完整示例
 │   ├── config-and-runtime/
 │   └── localized-review/
+├── examples/os27/              # 显式目标与自动化触发器示例
+├── data/shortcuts-playground-v1.2.1/ # 固定离线目录与 SHA-256 清单
+├── tests/                      # 标准库 unittest 回归测试
+├── third_party/               # 上游 MIT 许可证与 notice
 └── agents/
     └── openai.yaml             # AI Agent 配置
 ```
@@ -403,3 +469,6 @@ shortcuts sign --mode anyone --input MyShortcut.shortcut --output MyShortcut_sig
 ## License
 
 MIT
+
+固定引入的 Shortcuts Playground v1.2.1 资料遵循其 MIT License；版权、来源
+和完整许可文本见 `third_party/SHORTCUTS_PLAYGROUND_NOTICE.md`。
